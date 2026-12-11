@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>보고서</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="../report-kit.css">
+</head><body>
+<!-- 보고서 정의: 이 JSON 만 고친다. 블록 종류와 필드는 references/blocks.md, 완성 예는 examples/hackathon/report.html -->
+<script type="application/json" id="report">
+{
+ "meta": {
+  "brand": "ANA", "logo": "../ana-logo.png",
+  "kicker": "ANA REPORT · 2026",
+  "header": "보고서 이름",
+  "eyebrow": "범위 · 대상 한 줄",
+  "title": "보고서 제목 — 강조할 둘째 줄",
+  "lead": "이 보고서가 무엇을 다루고 읽는 사람이 무엇을 결정하면 되는지 두세 문장으로 씁니다.",
+  "stats": [["기간", "6주", "언제부터 언제까지"], ["대상", "4개 부서", "참여 범위"], ["예산", "3천만 원", "가상 예시"], ["결정", "12월 20일", "승인 요청일"]],
+  "footer": "AI Factory · www.anahub.io", "site": "www.anahub.io"
+ },
+ "sections": [
+  { "label": "개요", "title": "추진 배경 및 목표", "lead": "구역마다 한 쪽. 제목은 개조식 명사형, 부제(lead)는 제목이 말하지 않은 범위 · 결론을 씁니다.",
+    "blocks": [
+     { "type": "pillars", "items": [["현황", "지금 무엇이 불편한가"], ["목표", "무엇을 바꾸려 하는가"], ["방법", "어떤 순서로 하는가"]] },
+     { "type": "cards", "title": "추진 체계", "cols": 4, "items": [["주관", "기획팀"], ["참여", "현업 4개 부서"], ["지원", "IT 운영팀"], ["자문", "외부 전문가"]] },
+     { "type": "toc", "title": "목차" }
+    ] },
+  { "label": "기대효과", "title": "기대효과 및 리스크",
+    "blocks": [
+     { "type": "cols", "cols": [
+       [ { "type": "goals", "title": "목표", "items": [["업무 시간 단축", "주간 취합 4시간 → 30분"], ["오류 감소", "수기 입력 제거"]] } ],
+       [ { "type": "bars", "title": "기대효과", "items": [["정량", "연 200시간 절감(가상 수치)"], ["정성", "현업이 직접 개선"]] } ] ] },
+     { "type": "table", "title": "리스크와 대응", "rows": [["보안", "가상 데이터만 사용"], ["일정", "주간 점검으로 지연 조기 발견"]] }
+    ] },
+  { "label": "일정", "title": "추진 일정",
+    "blocks": [
+     { "type": "gantt", "name": "6주 과정", "desc": "업무와 병행", "units": 6, "ticks": [["1주", 0, 1], ["2~5주", 1, 5], ["6주", 5, 6]], "segs": [["준비", 0, 1, "intro"], ["개발 · 시험", 1, 5, "build"], ["보고", 5, 6, "award"]], "marks": [["중간 점검", 3]] },
+     { "type": "timeline", "title": "이후 관리", "items": [["D+7", "결과 공유", "전사 공유"], ["D+30", "사용 점검", "실데이터 전환"], ["D+90", "확산", "다른 부서 적용"]] },
+     { "type": "back", "head": "승인 요청", "text": "12월 20일까지 추진 여부를 결정해 주십시오.", "links": [["문의", "담당자 이름"], ["자료", "www.anahub.io"]], "by": "AI Factory", "logo": "../aifactory-logo.png", "gap": "8mm" }
+    ] }
+ ]
+}
+</script>
+<script src="../report.js"></script>
+</body></html>
