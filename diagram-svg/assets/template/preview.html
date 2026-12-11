@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>다이어그램 미리보기</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<style>
+  body{margin:0;font-family:"Pretendard Variable",Pretendard,"Noto Sans KR",system-ui,sans-serif;background:#F5F7FA;color:#131A24}
+  body.dark{background:#0E1117;color:#EEF1F5}
+  header{position:sticky;top:0;z-index:1;display:flex;gap:10px;align-items:center;padding:10px 20px;background:inherit;border-bottom:1px solid #E3E7EC}
+  body.dark header{border-color:#262D38}
+  header b{margin-right:auto}
+  button{font:inherit;padding:6px 12px;border:1px solid #A6ADB5;border-radius:8px;background:#fff;cursor:pointer}
+  body.dark button{background:#161B22;color:#EEF1F5;border-color:#5C646F}
+  main{max-width:1240px;margin:0 auto;padding:20px}
+  figure{margin:0 0 28px;background:#fff;border:1px solid #E3E7EC;border-radius:12px;padding:20px}
+  body.dark figure{background:#161B22;border-color:#262D38}
+  figcaption{display:flex;gap:8px;align-items:center;margin-bottom:12px;font-size:14px}
+  figcaption code{font-weight:700}
+  figcaption span{color:#6B7684;flex:1}
+  figure.grid svg{background-image:linear-gradient(#E3E7EC 1px,transparent 1px),linear-gradient(90deg,#E3E7EC 1px,transparent 1px);background-size:2.5% 5.556%}
+</style>
+</head>
+<body>
+<header><b>다이어그램 미리보기</b>
+  <button id="theme">다크</button><button id="grid">격자</button>
+</header>
+<main id="out"></main>
+<script src="../diagram-kit.js"></script>
+<script src="diagrams.js"></script>
+<script>
+(function () {
+  const K = window.DiagramKit, out = document.getElementById('out');
+  let dark = false, grid = false;
+  function draw() {
+    K.setTheme(dark ? 'dark' : 'light');
+    document.body.classList.toggle('dark', dark);
+    out.innerHTML = '';
+    for (const [name, fn] of Object.entries(window.DIAGRAMS || {})) {
+      const fig = document.createElement('figure'); if (grid) fig.className = 'grid';
+      const cap = document.createElement('figcaption');
+      let svg = '';
+      try { svg = fn(); } catch (e) { svg = ''; cap.textContent = name + ' — 오류: ' + e.message; fig.append(cap); out.append(fig); continue; }
+      const aria = (/aria-label="([^"]*)"/.exec(svg) || [])[1] || '';
+      cap.innerHTML = '<code></code><span></span>';
+      cap.querySelector('code').textContent = name;
+      cap.querySelector('span').textContent = aria.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+      const bS = document.createElement('button'); bS.textContent = 'SVG';
+      bS.onclick = () => save(name + '.svg', new Blob([svg.replace(/(<style>[\s\S]*?<\/style>)/, '$1<rect width="100%" height="100%" class="bgfill"/>').replace('<svg ', '<svg font-family="Pretendard, sans-serif" ')], { type: 'image/svg+xml' }));
+      const bP = document.createElement('button'); bP.textContent = 'PNG';
+      bP.onclick = () => png(name, fig.querySelector('svg'));
+      cap.append(bS, bP);
+      const box = document.createElement('div'); box.innerHTML = svg;
+      fig.append(cap, box); out.append(fig);
+    }
+  }
+  function save(fn, blob) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fn; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
+  function png(name, svgEl) {
+    const vb = svgEl.viewBox.baseVal, s = 2, c = document.createElement('canvas'); c.width = vb.width * s; c.height = vb.height * s;
+    const x = new XMLSerializer().serializeToString(svgEl).replace('<svg ', '<svg font-family="Pretendard Variable, Pretendard, sans-serif" ');
+    const img = new Image(); img.onload = () => { const g = c.getContext('2d'); g.fillStyle = dark ? K.THEMES.dark.surface : '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height); c.toBlob((b) => save(name + '.png', b)); };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(x);
+  }
+  document.getElementById('theme').onclick = (e) => { dark = !dark; e.target.textContent = dark ? '라이트' : '다크'; draw(); };
+  document.getElementById('grid').onclick = () => { grid = !grid; draw(); };
+  document.fonts.ready.then(draw);
+})();
+</script>
+</body>
+</html>
